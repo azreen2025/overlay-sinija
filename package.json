@@ -1,0 +1,6 @@
+{
+  "name": "overlay-sinija",
+  "private": true,
+  "scripts": { "build": "node build.js", "deploy": "wrangler deploy" },
+  "devDependencies": { "@fontsource/barlow-condensed": "^5.0.0", "wrangler": "4.177.0" }
+}

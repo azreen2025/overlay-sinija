@@ -1,0 +1,8 @@
+{
+  "name": "overlay-sinija",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  // Database dicipta automatik masa deploy pertama.
+  "d1_databases": [{ "binding": "DB" }]
+}

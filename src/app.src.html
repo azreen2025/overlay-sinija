@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlay Sinija</title>
+<meta name="claude:search" content="Panel kawalan overlay siaran langsung bola sepak bertema hitam dan kuning. Tekan butang untuk tunjuk skor dan jam, gol, lower third, line-up, pengadil dan penalti, dengan pratonton terus. Seperti pengawal grafik TV sukan dalam telefon.">
+<style>
+/*FONT*/
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;color-scheme:dark;font:16px/1.4 system-ui,sans-serif;overflow-x:hidden}
+body.out{background:transparent;color-scheme:normal;overflow:hidden}
+body.out #panel{display:none}
+/* ---- grafik 1920x1080 ---- */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1;color:#fff;--y:#ffc400;--k:#0b0b0b}
+#stage .L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#stage .g{position:absolute;display:flex}
+#stage .c{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+#stage .lf{justify-content:flex-start}#stage .rt{justify-content:flex-end}
+#stage .f{display:block;white-space:nowrap;overflow:hidden;line-height:1.15}
+#stage .y{background:var(--y);color:var(--k)}#stage .k{background:var(--k)}#stage .d{background:#1d1d1d}
+#stage .m{font-weight:600}
+#stage .chip{align-self:stretch;width:12px;flex:none}
+#stage img{object-fit:contain;display:block}
+#stage .in .a{animation:up .5s cubic-bezier(.2,.9,.25,1) both}
+#stage .in .w{animation:wipe .55s cubic-bezier(.2,.9,.25,1) both}
+#stage .in .b1{animation-delay:.12s}#stage .in .b2{animation-delay:.24s}#stage .in .b3{animation-delay:.36s}
+#stage .bye{opacity:0;transition:opacity .3s}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#stage .sting{animation:st 3.4s cubic-bezier(.5,0,.2,1) both}
+@keyframes st{0%{clip-path:inset(0 100% 0 0)}10%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+/* ---- panel ---- */
+#panel{max-width:1240px;margin:auto;padding:0 12px 32px}
+#panel *{min-width:0}
+#top{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:8px 0}
+h1{font:800 26px/1 "Barlow Condensed",sans-serif;margin:0;color:#ffc400}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#st{font-size:13px;font-weight:600;padding:4px 10px;background:#2a2a2a;border-radius:4px}#st.ok{background:#ffc400;color:#0b0b0b}#st.bad{background:#d92b2b}
+#pv{position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:repeating-linear-gradient(90deg,#2f7a35 0 10%,#296f30 10% 20%)}
+button{font:600 15px/1.15 system-ui,sans-serif;min-height:46px;padding:6px 10px;border:0;border-radius:4px;background:#2a2a2a;color:#fff;cursor:pointer;touch-action:manipulation}
+button.on,button.p{background:#ffc400;color:#0b0b0b}button.red{background:#d92b2b}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+#tpl [data-v=none]{grid-column:span 4}
+#tabs{display:flex;gap:4px;overflow-x:auto;margin:6px 0 12px;border-bottom:2px solid #2a2a2a}
+#tabs button{flex:none;background:none;border-radius:0;color:#bbb}#tabs button.on{color:#ffc400;box-shadow:inset 0 -3px #ffc400}
+.pane{display:none}.pane.on{display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1 1 72px}
+label{display:block;font-size:14px;color:#c4c4c4;margin:10px 0 0}
+input,textarea,select{display:block;width:100%;margin-top:4px;padding:10px;font:16px system-ui,sans-serif;background:#1b1b1b;color:#fff;border:1px solid #555;border-radius:4px}
+input[type=color]{height:46px;padding:4px}input[type=checkbox]{display:inline-block;width:22px;height:22px;margin:0 8px 0 0;vertical-align:middle;accent-color:#ffc400}
+textarea{min-height:92px;resize:vertical}.big textarea{min-height:270px}
+h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:16px 0 4px;color:#ffc400}
+.sc{text-align:center}.sc b{display:block;font:800 64px/1 "Barlow Condensed",sans-serif;margin:4px 0}
+.hint{font-size:14px;color:#bbb}code{overflow-wrap:anywhere;color:#ffc400}
+@media(min-width:900px){#panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}#tpl{grid-template-columns:repeat(8,minmax(0,1fr))}#tpl [data-v=none]{grid-column:span 8}}
+@media (prefers-reduced-motion:reduce){#panel *,#pv *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="top">
+<div class="bar"><h1>Overlay Sinija</h1><span id="st" role="status">Pratonton</span></div>
+<div id="pv"></div>
+<div id="tpl"></div>
+</div>
+<div>
+<div id="tabs"></div>
+<section class="pane" data-p="Skor">
+<div class="two"><div class="sc"><span id="nA"></span><b id="sa">0</b><div class="row"><button data-s="0-" aria-label="Kurang skor kiri">−</button><button class="p" data-s="0+" aria-label="Tambah skor kiri">+</button></div></div>
+<div class="sc"><span id="nB"></span><b id="sb">0</b><div class="row"><button data-s="1-" aria-label="Kurang skor kanan">−</button><button class="p" data-s="1+" aria-label="Tambah skor kanan">+</button></div></div></div>
+<h2>Jam <span id="ck">00:00</span></h2>
+<div class="row"><button data-c="0">Mula babak 1</button><button data-c="h">Mula babak 2</button></div>
+<div class="row"><button data-c="go" class="p">Sambung</button><button data-c="stop">Henti</button><button data-c="-10">−10 s</button><button data-c="+10">+10 s</button></div>
+<div class="two"><label>Tempoh satu babak (minit)<input id="half" type="number" inputmode="numeric" min="1" max="60"></label><label>Masa tambahan (minit)<input id="add" inputmode="numeric" placeholder="cth. 3"></label></div>
+<label>Keterangan<select id="per"><option>BABAK PERTAMA</option><option>REHAT</option><option>BABAK KEDUA</option><option>MASA TAMBAHAN</option><option>PENALTI</option><option>TAMAT</option></select></label>
+<label><input type="checkbox" id="keep">Kekalkan skor kecil bila grafik lain keluar</label>
+</section>
+<section class="pane" data-p="Gol">
+<div class="row" id="gt"></div>
+<label>Penjaring<input id="gn" placeholder="NAMA PENJARING"></label>
+<div class="two"><label>Minit<input id="gm" inputmode="numeric" placeholder="Ikut jam"></label><label>Nota<input id="gx" placeholder="cth. PENALTI"></label></div>
+<div class="row"><button class="p" id="goal">GOL: tambah skor dan tunjuk</button><button id="ungoal">Batal gol terakhir</button></div>
+<div class="two"><label>Senarai penjaring kiri<textarea id="t0g"></textarea></label><label>Senarai penjaring kanan<textarea id="t1g"></textarea></label></div>
+</section>
+<section class="pane" data-p="Pasukan"><div class="two" id="teams"></div>
+<label>Nama kejohanan<input id="ev"></label>
+<label>Logo Sinija (PNG lutsinar)<input type="file" accept="image/*" data-logo="2"></label>
+<div class="row"><button data-rm="0">Buang logo kiri</button><button data-rm="1">Buang logo kanan</button><button data-rm="2">Buang logo Sinija</button></div></section>
+<section class="pane big" data-p="Line-up"><p class="hint">Satu baris satu pemain: nombor, nama, kemudian GK atau C kalau perlu. Nama yang ada sekarang hanya contoh.</p>
+<div class="two"><label>Kiri: utama<textarea id="t0x"></textarea></label><label>Kanan: utama<textarea id="t1x"></textarea></label><label>Kiri: simpanan<textarea id="t0b"></textarea></label><label>Kanan: simpanan<textarea id="t1b"></textarea></label></div></section>
+<section class="pane" data-p="Nama"><h2>Lower third</h2><label>Nama<input id="ln"></label><label>Jawatan<input id="lr"></label>
+<h2>Pengadil</h2><label>Pengadil<input id="o0"></label><label>Penolong pengadil 1<input id="o1"></label><label>Penolong pengadil 2<input id="o2"></label><label>Pengadil keempat<input id="o3"></label></section>
+<section class="pane" data-p="Penalti"><label>Sepak dulu<select id="pf"><option value="0">Kiri</option><option value="1">Kanan</option></select></label><h2 id="pn"></h2>
+<div class="row"><button class="p" data-k="o">Gol</button><button class="red" data-k="x">Terlepas</button></div><div class="row"><button data-k="u">Batal terakhir</button><button data-k="r">Kosongkan</button></div></section>
+<section class="pane" data-p="YoloBox"><div id="cfOn" hidden>
+<label>Kata laluan siaran<input id="pw" type="password" autocomplete="current-password"></label><div class="row"><button class="p" id="conn">Sambung</button></div>
+<h2>Link untuk YoloBox</h2><p><code id="lk"></code></p><div class="row"><button id="cp">Salin link</button></div>
+<p class="hint">Tampal sekali saja sebagai Web Overlay, saiz 1920 × 1080. Lepas tu semua butang di sini terus keluar di YoloBox.</p></div>
+<div id="cfOff"><p>Ini versi pratonton. Untuk hantar grafik ke YoloBox, panel ini perlu dipasang di Cloudflare. Selepas dipasang, link YoloBox akan keluar di sini.</p></div>
+<div class="row"><button id="rs">Mula perlawanan baru</button></div><p class="hint">Mula baru kosongkan skor, jam, penjaring dan penalti. Pasukan dan line-up kekal.</p></section>
+</div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),CF=document.documentElement.hasAttribute('data-cf'),OUT=CF&&location.pathname==='/live';
+const stage=document.createElement('div');stage.id='stage';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const up=s=>esc(String(s||'').toUpperCase());
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+const xi='1 PENJAGA GOL GK\n2 PEMAIN DUA\n3 PEMAIN TIGA\n4 PEMAIN EMPAT C\n5 PEMAIN LIMA\n6 PEMAIN ENAM\n7 PEMAIN TUJUH\n8 PEMAIN LAPAN\n9 PEMAIN SEMBILAN\n10 PEMAIN SEPULUH\n11 PEMAIN SEBELAS',sb='12 SIMPANAN SATU\n13 SIMPANAN DUA\n14 SIMPANAN TIGA\n15 SIMPANAN EMPAT\n16 SIMPANAN LIMA';
+const T=(n,s,c)=>({n,s,c,j:'NAMA JURULATIH',x:xi,b:sb,g:''});
+let S={v:'bug',keep:true,ev:'NAMA KEJOHANAN',sc:[0,0],per:'BABAK PERTAMA',half:45,add:'',clk:{run:false,base:0,t0:0},t:[T('PASUKAN MERAH','MER','#d92b2b'),T('PASUKAN BIRU','BIR','#2468d6')],logo:['','',''],goal:{t:0,n:'',m:'',x:''},lt:['NAMA PENGULAS','PENGULAS'],off:['NAMA PENGADIL','PENOLONG SATU','PENOLONG DUA','PENGADIL KEEMPAT'],pk:{f:0,k:[[],[]]}};
+let off=0;const now=()=>Date.now()+off;
+const secs=()=>Math.max(0,Math.floor(S.clk.run?S.clk.base+(now()-S.clk.t0)/1000:S.clk.base));
+const clk=()=>{const e=secs();return String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')};
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function pkI(){const[a,b]=S.pk.k,na=a.length,nb=b.length,ga=a.filter(x=>x==='o').length,gb=b.filter(x=>x==='o').length,R=na<=5&&nb<=5?5:Math.max(na,nb);let w=-1;if(ga>gb+R-nb)w=0;else if(gb>ga+R-na)w=1;return{g:[ga,gb],w,n:Math.max(na,nb),tot:na+nb,nx:w<0?((na+nb)%2?1-S.pk.f:+S.pk.f):-1}}
+// ---- grafik ----
+const F=(t,sz,w,x='')=>`<span class="f" data-f style="font-size:${sz}px;max-width:${w}px;${x}">${up(t)}</span>`;
+const img=(u,h,w)=>/^data:image\//.test(u)?`<img src="${esc(u)}" alt="" style="height:${h}px;width:${w}px">`:'';
+const mark=h=>img(S.logo[2],h*.8,h*1.9)||`<span style="font-size:${h*.6}px">SINIJA</span>`;
+const crest=(i,h)=>img(S.logo[i],h,h)||`<span class="c" style="width:${h}px;height:${h}px;background:${col(S.t[i].c)};border:${Math.max(2,h/24)}px solid #fff;font-size:${h*.42}px;text-shadow:0 0 6px #000">${up(S.t[i].s).slice(0,40)}</span>`;
+const chip=i=>`<i class="chip" style="background:${col(S.t[i].c)}"></i>`;
+const G={
+bug(){const q=pkI();return`<div class="g w" style="left:96px;top:60px;height:66px">
+<div class="c y" style="width:146px">${mark(66)}</div>${chip(0)}<div class="c k" style="width:112px">${F(S.t[0].s,42,100)}</div>
+<div class="c y" style="width:136px;font-size:50px">${+S.sc[0]}<span style="width:26px;text-align:center;font-size:30px">–</span>${+S.sc[1]}</div>
+<div class="c k" style="width:112px">${F(S.t[1].s,42,100)}</div>${chip(1)}<div class="c d" style="width:134px;font-size:42px;font-variant-numeric:tabular-nums"><span class="clk">${clk()}</span></div>
+${S.add?`<div class="c y" style="padding:0 14px;font-size:38px">+${esc(S.add)}</div>`:''}</div>
+<div class="g a b2" style="left:242px;top:126px;height:32px"><div class="c k m" style="padding:0 14px;font-size:22px">${q.tot?'PENALTI '+q.g[0]+' – '+q.g[1]:up(S.per)}</div></div>`},
+sc(){const g=[lines(S.t[0].g),lines(S.t[1].g)],n=Math.max(g[0].length,g[1].length),h=n?n*38+20:0,y=984-h-112,q=pkI();
+const side=(i)=>`<div class="c k" style="width:520px;gap:22px;${i?'':'flex-direction:row-reverse'}">${crest(i,82)}${F(S.t[i].n,54,380)}</div>`;
+return`<div class="g a" style="left:310px;top:${y-44}px;width:1300px;height:44px"><div class="c y" style="padding:0 24px;margin:0 auto;font-size:28px">${q.tot?'PENALTI '+q.g[0]+' – '+q.g[1]:up(S.per)}</div></div>
+<div class="g w" style="left:310px;top:${y}px;height:112px">${chip(0)}<div style="display:flex">${side(0)}<div class="c y" style="width:236px;font-size:96px">${+S.sc[0]}<span style="width:50px;text-align:center;font-size:54px">–</span>${+S.sc[1]}</div>${side(1)}</div>${chip(1)}</div>
+${n?`<div class="g a b2 d" style="left:310px;top:${y+112}px;width:1300px;height:${h}px;padding:10px 40px;justify-content:space-between">${g.map((l,i)=>`<div style="width:520px;text-align:${i?'left':'right'}">${l.map(r=>`<div class="m" style="height:38px">${F(r,30,520)}</div>`).join('')}</div>`).join('')}</div>`:''}`},
+goal(){const g=S.goal,t=S.t[g.t]||S.t[0];return`<div class="g w" style="left:96px;top:800px;height:184px"><div class="c y" style="width:330px;font-size:172px;padding-bottom:6px">GOL!</div>${chip(+g.t)}
+<div class="c k" style="width:170px">${crest(+g.t,124)}</div><div class="k" style="width:640px;padding:28px 30px 0 0"><div>${F(g.n||t.n,76,600)}</div><div class="m" style="margin-top:4px">${F((g.n?t.n:S.ev)+(g.x?' · '+g.x:''),36,600,'color:#ffc400')}</div></div>
+${g.m?`<div class="c d" style="width:170px;font-size:84px">${esc(g.m)}'</div>`:''}</div>`},
+lt(){return`<div class="g w" style="left:96px;top:850px;height:134px"><div class="c y" style="width:230px">${mark(100)}</div><div class="k" style="padding:16px 56px 0 32px;min-width:520px"><div>${F(S.lt[0],64,820)}</div><div class="m">${F(S.lt[1],34,820,'color:#ffc400')}</div></div></div>`},
+xi(i){const t=S.t[i],p=lines(t.x).slice(0,14),b=lines(t.b).slice(0,14),rs=(l,h,z,w)=>l.map(r=>{const m=r.match(/^(\d*)\s*(.*?)(?:\s+(GK|C))?$/i)||[0,'',r];return`<div style="display:flex;height:${h}px;align-items:center;border-bottom:1px solid #333"><span style="width:${z*1.7}px;font-size:${z}px;color:#ffc400">${esc(m[1])}</span>${F(m[2],z,w)}${m[3]?`<span class="y m" style="margin-left:14px;padding:3px 8px;font-size:${z*.6}px">${up(m[3])}</span>`:''}</div>`}).join('');
+const H=Math.min(58,640/Math.max(1,p.length)),h2=Math.min(46,440/Math.max(1,b.length));
+return`<div class="g w" style="left:210px;top:110px;height:140px">${chip(i)}<div class="c k" style="width:168px">${crest(i,112)}</div><div class="c lf k" style="width:1090px">${F(t.n,92,1050)}</div><div class="c y" style="width:230px">${mark(100)}</div></div>
+<div class="g a b1 k" style="left:210px;top:250px;width:900px;height:720px;padding:20px 40px;display:block"><div class="m" style="font-size:30px;color:#ffc400;height:38px">KESEBELASAN UTAMA</div>${rs(p,H,Math.min(42,H*.76),640)}</div>
+<div class="g a b2 d" style="left:1110px;top:250px;width:600px;height:720px;padding:20px 40px;display:block"><div class="m" style="font-size:30px;color:#ffc400;height:38px">SIMPANAN</div>${rs(b,h2,Math.min(33,h2*.74),410)}
+<div style="position:absolute;left:40px;bottom:26px"><div class="m" style="font-size:26px;color:#ffc400">JURULATIH</div>${F(t.j,44,520)}</div></div>`},
+off(){const R=['PENGADIL','PENOLONG 1','PENOLONG 2','PENGADIL KEEMPAT'].map((r,i)=>[r,S.off[i]]).filter(r=>r[1]),y=984-R.length*60-66;
+return`<div class="g w" style="left:96px;top:${y}px;height:66px"><div class="c y" style="width:160px">${mark(66)}</div><div class="c lf k" style="width:680px;padding-left:28px;font-size:40px">PEGAWAI PERLAWANAN</div></div>
+<div class="g a b1 d" style="left:96px;top:${y+66}px;width:840px;display:block">${R.map(r=>`<div style="display:flex;height:60px;align-items:center;padding:0 28px;border-bottom:1px solid #444"><span class="m" style="width:270px;font-size:28px;color:#ffc400">${r[0]}</span>${F(r[1],38,510)}</div>`).join('')}</div>`},
+pk(){const q=pkI(),n=Math.max(5,q.n+(q.w<0&&S.pk.k[0].length===S.pk.k[1].length&&q.n>=5?1:0)),vis=Math.min(n,8),st=n-vis;
+return`<div class="g w" style="left:360px;top:${q.w<0?766:710}px;height:58px"><div class="c y" style="width:150px">${mark(58)}</div><div class="c lf k" style="width:1050px;padding-left:28px;font-size:36px">SEPAKAN PENALTI${q.w<0&&q.n>5?' · SUDDEN DEATH':''}</div></div>
+${[0,1].map(i=>`<div class="g a b${i+1}" style="left:360px;top:${(q.w<0?824:768)+i*80}px;height:78px">${chip(i)}<div class="c k" style="width:82px">${crest(i,58)}</div><div class="c lf k" style="width:386px">${F(S.t[i].n,42,370)}</div><div class="c d" style="width:610px;justify-content:space-evenly">${Array.from({length:vis},(_,j)=>{const v=S.pk.k[i][st+j],nx=q.nx===i&&st+j===S.pk.k[i].length;return`<span class="c" style="width:48px;height:48px;border-radius:50%;font-size:34px;${v==='o'?'background:#1fa34a':v==='x'?'background:#d92b2b':`border:${nx?'6px solid #ffc400':'3px solid #888'}`}">${v==='o'?'✓':v==='x'?'✕':''}</span>`}).join('')}</div><div class="c y" style="width:110px;font-size:62px">${q.g[i]}</div></div>`).join('')}
+${q.w<0?'':`<div class="g a b3" style="left:360px;top:928px;width:1200px;height:56px"><div class="c y" style="width:1200px">${F(S.t[q.w].n+' MENANG '+Math.max(...q.g)+' – '+Math.min(...q.g)+' PENALTI',38,1140)}</div></div>`}`}};
+const layers=new Map();let last=null;
+function paint(){const w=[],v=S.v;
+if(v==='xi0'||v==='xi1')w.push([v,()=>G.xi(+v[2])]);else if(G[v])w.push([v==='goal'?'goal'+S.goal.n+S.goal.m+S.sc:v==='lt'?'lt'+S.lt[0]:v,G[v]]);
+if(S.keep&&!['bug','sc','none','xi0','xi1'].includes(v))w.push(['bug',G.bug]);
+const keys=w.map(x=>x[0]);
+layers.forEach((e,k)=>{if(!keys.includes(k)){layers.delete(k);e.classList.add('bye');setTimeout(()=>e.remove(),320)}});
+w.forEach(([k,fn])=>{const h=fn();let e=layers.get(k);if(!e){e=document.createElement('div');e.className='L in';stage.appendChild(e);layers.set(k,e);setTimeout(()=>e.classList.remove('in'),1300)}
+if(e._h!==h){e.innerHTML=h;e._h=h;fit(e)}});
+if(last&&keys.includes('bug'))[0,1].forEach(i=>{if(+S.sc[i]===+last[i]+1)sting(i)});last=S.sc.slice()}
+function fit(e){e.querySelectorAll('[data-f]').forEach(x=>{let z=parseFloat(x.style.fontSize);while(x.scrollWidth>x.clientWidth+1&&z>12)x.style.fontSize=--z+'px'})}
+function sting(i){stage.querySelectorAll('.stw').forEach(e=>e.remove());const e=document.createElement('div');e.className='L stw';e.innerHTML=`<div class="g sting y" style="left:96px;top:60px;width:664px;height:66px"><div class="c" style="width:260px;font-size:62px">GOL!</div><div class="c lf k" style="width:404px;padding-left:24px;color:#fff">${F(S.t[i].n,44,360)}</div></div>`;stage.appendChild(e);fit(e);setTimeout(()=>e.remove(),3400)}
+setInterval(()=>{const t=clk();stage.querySelectorAll('.clk').forEach(e=>{if(e.textContent!==t)e.textContent=t});if(!OUT)$('ck').textContent=t},200);
+// ---- sambungan Cloudflare ----
+let rev=-1;
+async function pull(){const a=new AbortController(),t=setTimeout(()=>a.abort(),5000),t1=Date.now();try{const r=await fetch('/api/state?r='+rev,{signal:a.signal,cache:'no-store'}),n=+r.headers.get('x-now');if(n)off=n-(t1+Date.now())/2;if(r.status===200){const d=await r.json();rev=d.r;return d.s}if(!r.ok)throw Error(r.status);return null}finally{clearTimeout(t)}}
+document.fonts.ready.then(()=>layers.forEach(e=>{e._h='';paint()}));
+if(OUT){document.body.className='out';document.body.appendChild(stage);const sz=()=>stage.style.transform=`scale(${innerWidth/1920})`;addEventListener('resize',sz);sz();S.v='none';
+const loop=async()=>{try{const s=await pull();if(s){S=s;paint()}}catch(e){}setTimeout(loop,1000)};loop()}
+else{
+$('pv').appendChild(stage);const ro=new ResizeObserver(()=>stage.style.transform=`scale(${$('pv').clientWidth/1920})`);ro.observe($('pv'));
+$('tpl').innerHTML=[['bug','Skor + jam'],['sc','Bar skor'],['goal','Gol'],['lt','Lower third'],['xi0','Line-up kiri'],['xi1','Line-up kanan'],['off','Pengadil'],['pk','Penalti'],['none','Sorok semua grafik']].map(b=>`<button data-v="${b[0]}">${b[1]}</button>`).join('');
+$('teams').innerHTML=[0,1].map(i=>`<div><h2>${i?'Kanan':'Kiri'}</h2><label>Nama<input id="t${i}n"></label><label>Singkatan<input id="t${i}s" maxlength="4"></label><label>Warna jersi<input type="color" id="t${i}c"></label><label>Jurulatih<input id="t${i}j"></label><label>Logo<input type="file" accept="image/*" data-logo="${i}"></label></div>`).join('');
+const panes=[...document.querySelectorAll('.pane')];$('tabs').innerHTML=panes.map(p=>`<button data-tab="${p.dataset.p}">${p.dataset.p}</button>`).join('');
+const tab=k=>{panes.forEach(p=>p.classList.toggle('on',p.dataset.p===k));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k))};
+// medan teks -> laluan dalam S
+const M={half:['half'],add:['add'],per:['per'],keep:['keep'],ev:['ev'],gn:['goal','n'],gx:['goal','x'],ln:['lt',0],lr:['lt',1],pf:['pk','f']};
+[0,1,2,3].forEach(i=>M['o'+i]=['off',i]);[0,1].forEach(i=>'nscjxbg'.split('').forEach(k=>M['t'+i+k]=['t',i,k]));
+const at=(p,v)=>{let o=S;p.slice(0,-1).forEach(k=>o=o[k]);const k=p[p.length-1];if(v!==undefined)o[k]=v;return o[k]};
+const show=()=>Object.keys(M).forEach(i=>{const e=$(i),v=at(M[i]);if(e.type==='checkbox')e.checked=v;else if(document.activeElement!==e)e.value=v});
+let pw='',ok=false,busy=false,dirty=false,tm=0;
+const stat=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
+async function send(){if(!ok)return;if(busy){dirty=true;return}busy=true;dirty=false;try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json','x-pin':encodeURIComponent(pw)},body:JSON.stringify(S)});if(r.status===401){ok=false;stat('Kata laluan salah','bad')}else if(!r.ok)throw 0;else stat('LIVE ke YoloBox','ok')}catch(e){stat('Talian putus, cuba lagi','bad');dirty=true;setTimeout(()=>{if(dirty)send()},2000);busy=false;return}busy=false;if(dirty)send()}
+function push(d){$('sa').textContent=S.sc[0];$('sb').textContent=S.sc[1];$('nA').textContent=S.t[0].n;$('nB').textContent=S.t[1].n;
+$('gt').innerHTML=[0,1].map(i=>`<button data-g="${i}" class="${+S.goal.t===i?'on':''}">${esc(S.t[i].n)}</button>`).join('');
+const q=pkI();$('pn').textContent=q.w>=0?S.t[q.w].n+' menang '+Math.max(...q.g)+' – '+Math.min(...q.g):'Giliran: '+S.t[q.nx].n;
+document.querySelectorAll('#tpl button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));paint();
+try{localStorage.setItem('sinija-ov',JSON.stringify(S))}catch(e){}if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>({S:{...S,logo:['','','']}}));
+clearTimeout(tm);tm=setTimeout(send,d||0)}
+document.addEventListener('input',e=>{const p=M[e.target.id];if(!p)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.id==='pf')v=+v;at(p,v);push(400)});
+document.addEventListener('change',async e=>{const i=e.target.dataset.logo;if(i===undefined||!e.target.files[0])return;try{const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);S.logo[i]=c.toDataURL('image/png');push()}catch(x){stat('Gambar tak boleh dibaca','bad')}});
+const setClk=(run,base)=>S.clk={run,base,t0:now()};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab)return tab(d.tab);
+if(d.v){S.v=d.v;const t={bug:'Skor',sc:'Skor',goal:'Gol',lt:'Nama',off:'Nama',xi0:'Line-up',xi1:'Line-up',pk:'Penalti'}[d.v];if(t)tab(t)}
+else if(d.s){const i=+d.s[0];S.sc[i]=Math.max(0,S.sc[i]+(d.s[1]==='+'?1:-1))}
+else if(d.c){const e=S.clk.run?S.clk.base+(now()-S.clk.t0)/1000:S.clk.base;
+if(d.c==='0'){setClk(true,0);S.per='BABAK PERTAMA';S.add=''}else if(d.c==='h'){setClk(true,(+S.half||45)*60);S.per='BABAK KEDUA';S.add=''}else if(d.c==='go'){if(!S.clk.run)setClk(true,e)}else if(d.c==='stop')setClk(false,e);else setClk(S.clk.run,Math.max(0,e+ +d.c));show()}
+else if(d.g)S.goal.t=+d.g;
+else if(b.id==='goal'){const g=S.goal;g.m=$('gm').value.trim().replace(/\D+$/,'')||String(Math.floor(secs()/60)+1);S.sc[g.t]++;const l=(g.n||'GOL').toUpperCase()+' '+g.m+"'"+(g.x?' ('+g.x.toUpperCase()+')':'');S.t[g.t].g=lines(S.t[g.t].g).concat(l).join('\n');S.lastG=[+g.t,l];S.v='goal';$('gm').value='';show()}
+else if(b.id==='ungoal'){if(!S.lastG)return;const[i,l]=S.lastG,a=lines(S.t[i].g),k=a.lastIndexOf(l);if(k>=0)a.splice(k,1);S.t[i].g=a.join('\n');S.sc[i]=Math.max(0,S.sc[i]-1);S.lastG=null;if(S.v==='goal')S.v='bug';show()}
+else if(d.k){const q=pkI();if(d.k==='r')S.pk.k=[[],[]];else if(d.k==='u'){const n=q.tot-1;if(n>=0)S.pk.k[n%2?1-S.pk.f:+S.pk.f].pop()}else if(q.w<0)S.pk.k[q.nx].push(d.k);S.v='pk'}
+else if(d.rm)S.logo[d.rm]='';
+else if(b.id==='rs'){if(b.dataset.y!=='1'){b.dataset.y='1';b.textContent='Tekan sekali lagi untuk sahkan';setTimeout(()=>{b.dataset.y='';b.textContent='Mula perlawanan baru'},4000);return}b.dataset.y='';b.textContent='Mula perlawanan baru';Object.assign(S,{sc:[0,0],per:'BABAK PERTAMA',add:'',goal:{t:0,n:'',m:'',x:''},pk:{f:0,k:[[],[]]},lastG:null,v:'bug'});setClk(false,0);S.t[0].g=S.t[1].g='';show()}
+else if(b.id==='conn'){pw=$('pw').value;ok=true;try{localStorage.setItem('sinija-pw',pw)}catch(x){}}
+else if(b.id==='cp'){try{await navigator.clipboard.writeText($('lk').textContent);b.textContent='Dah disalin'}catch(x){b.textContent='Tekan lama link untuk salin'}return}
+else return;push()});
+const good=s=>s&&s.t&&s.sc&&s.pk&&s.logo;
+const start=async h=>{let s=null;try{s=JSON.parse(localStorage.getItem('sinija-ov'))}catch(e){}if(!good(s))s=h&&h.S;
+if(CF){$('cfOn').hidden=false;$('cfOff').hidden=true;$('lk').textContent=location.origin+'/live';try{const r=await pull();if(good(r))s=r;stat('Belum sambung')}catch(e){stat('Database belum disambung','bad')}try{pw=localStorage.getItem('sinija-pw')||'';$('pw').value=pw;ok=!!pw}catch(e){}}
+if(good(s))S=s;show();tab(CF&&!ok?'YoloBox':'Skor');push()};
+window.claude&&claude.hot&&claude.hot.ready?claude.hot.ready(start):start(null);
+}
+}
+</script>
+</body>
+</html>
