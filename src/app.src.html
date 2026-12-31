@@ -54,6 +54,7 @@ input[type=color]{height:46px;padding:4px}input[type=checkbox]{display:inline-bl
 textarea{min-height:92px;resize:vertical}.big textarea{min-height:270px}
 h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:16px 0 4px;color:#ffc400}
 .up{position:relative;height:120px;margin:4px 0 6px;border:2px dashed #777;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#333;color:#fff;font-weight:600;cursor:pointer;overflow:hidden}.up img{max-width:88%;max-height:88%;object-fit:contain}.up input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.up:focus-within{outline:3px solid #fff}#lg button{width:100%}#lg h2{margin-top:10px}
+h3{font-size:16px;margin:16px 0 0}input[type=range]{padding:0;height:44px;border:0;background:none;accent-color:#ffc400}output{color:#fff;font-weight:600}
 .sc{text-align:center}.sc b{display:block;font:800 64px/1 "Barlow Condensed",sans-serif;margin:4px 0}
 .hint{font-size:14px;color:#bbb}code{overflow-wrap:anywhere;color:#ffc400}
 @media(min-width:900px){#panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}#tpl{grid-template-columns:repeat(8,minmax(0,1fr))}#tpl [data-v=none]{grid-column:span 8}}
@@ -88,7 +89,8 @@ h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:16px 0 4px;color:#ffc4
 </section>
 <section class="pane" data-p="Pasukan"><div class="two" id="teams"></div>
 <label>Nama kejohanan<input id="ev"></label></section>
-<section class="pane" data-p="Logo"><p class="hint">Tekan kotak untuk pilih gambar. PNG lutsinar paling cantik.</p><div class="two" id="lg"></div></section>
+<section class="pane" data-p="Logo"><p class="hint">Tekan kotak untuk pilih gambar. PNG lutsinar paling cantik.</p><div class="two" id="lg"></div>
+<h2>Kedudukan logo</h2><p class="hint">Tekan “Skor + jam” dulu untuk nampak logo dalam pratonton. Kalau YoloBox dah sambung, perubahan terus keluar di siaran.</p><div id="lpz"></div></section>
 <section class="pane big" data-p="Line-up"><p class="hint">Satu baris satu pemain: nombor, nama, kemudian GK atau C kalau perlu. Nama yang ada sekarang hanya contoh.</p>
 <div class="two"><label>Kiri: utama<textarea id="t0x"></textarea></label><label>Kanan: utama<textarea id="t1x"></textarea></label><label>Kiri: simpanan<textarea id="t0b"></textarea></label><label>Kanan: simpanan<textarea id="t1b"></textarea></label></div></section>
 <section class="pane" data-p="Nama"><h2>Lower third</h2><label>Nama<input id="ln"></label><label>Jawatan<input id="lr"></label>
@@ -121,12 +123,20 @@ function pkI(){const[a,b]=S.pk.k,na=a.length,nb=b.length,ga=a.filter(x=>x==='o')
 const pen=()=>{const q=pkI();return q.tot&&(S.per==='PEN'||S.per==='FT')?'PEN '+q.g[0]+' – '+q.g[1]:up(S.per)};
 // ---- grafik ----
 const F=(t,sz,w,x='')=>`<span class="f" data-f style="font-size:${sz}px;max-width:${w}px;${x}">${up(t)}</span>`;
-const img=(u,h,w)=>/^data:image\//.test(u)?`<img src="${esc(u)}" alt="" style="height:${h}px;width:${w}px">`:'';
+const img=(u,h,w,x='')=>/^data:image\//.test(u)?`<img src="${esc(u)}" alt="" style="height:${h}px;width:${w}px;${x}">`:'';
+// kedudukan logo: t0/t1 = logo pasukan (x,y,z dalam %), e = logo kejohanan (p penjuru, x,y dalam px, z dalam %)
+const LP0={t0:{x:0,y:0,z:100},t1:{x:0,y:0,z:100},e:{p:'tr',x:0,y:0,z:100}};
+const lim=(v,a,b)=>Math.min(b,Math.max(a,+v||0));
+const lpos=k=>({...LP0[k],...((S.lp||{})[k]||{})});
+const tl=(i,h)=>{const p=lpos('t'+i);return img(S.logo[i],h,h,`transform:translate(${lim(p.x,-40,40)}%,${lim(p.y,-40,40)}%) scale(${lim(p.z,50,150)/100})`)};
+const evl=()=>{const p=lpos('e'),k=lim(p.z,50,250)/100,w=220*k,h=120*k,R=p.p!=='tl'&&p.p!=='bl',B=p.p==='br'||p.p==='bl';
+const x=lim((R?1824-w:96)+lim(p.x,-1920,1920),0,1920-w),y=lim((B?1030-h:R?50:176)+lim(p.y,-1080,1080),0,1080-h);
+const g=img(S.logo[3],h,w,`object-position:${R?'right':'left'} ${B?'bottom':'top'}`);return g&&`<div class="g a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${g}</div>`};
 const mark=h=>img(S.logo[2],h*.8,h*1.9)||`<span style="font-size:${h*.6}px">SINIJA</span>`;
-const crest=(i,h)=>img(S.logo[i],h,h)||`<span class="c" style="width:${h}px;height:${h}px;background:${col(S.t[i].c)};border:${Math.max(2,h/24)}px solid #fff;font-size:${h*.42}px;text-shadow:0 0 6px #000">${up(S.t[i].s).slice(0,40)}</span>`;
+const crest=(i,h)=>tl(i,h)||`<span class="c" style="width:${h}px;height:${h}px;background:${col(S.t[i].c)};border:${Math.max(2,h/24)}px solid #fff;font-size:${h*.42}px;text-shadow:0 0 6px #000">${up(S.t[i].s).slice(0,40)}</span>`;
 const chip=i=>`<i class="chip" style="background:${col(S.t[i].c)}"></i>`;
 const G={
-bug(){const cell=i=>{const g=img(S.logo[i],52,52);return`<div class="c k" style="width:${g?176:112}px;${g?'gap:10px;':''}${i?'flex-direction:row-reverse':''}">${g}${F(S.t[i].s,42,100)}</div>`};return`${S.logo[3]?`<div class="g a" style="left:1604px;top:50px;width:220px;height:120px;justify-content:flex-end">${img(S.logo[3],120,220).replace('object-fit','').replace('style="','style="object-position:right top;')}</div>`:''}<div class="g w bugbar" style="left:96px;top:60px;height:66px">
+bug(){const cell=i=>{const g=tl(i,52);return`<div class="c k" style="width:${g?176:112}px;${g?'gap:10px;':''}${i?'flex-direction:row-reverse':''}">${g}${F(S.t[i].s,42,100)}</div>`};return`${evl()}<div class="g w bugbar" style="left:96px;top:60px;height:66px">
 <div class="c y" style="width:146px">${mark(66)}</div>${chip(0)}${cell(0)}
 <div class="c y" style="width:136px;font-size:50px">${+S.sc[0]}<span style="width:26px;text-align:center;font-size:30px">–</span>${+S.sc[1]}</div>
 ${cell(1)}${chip(1)}<div class="c d" style="width:134px;font-size:42px;font-variant-numeric:tabular-nums"><span class="clk">${clk()}</span></div>
@@ -182,8 +192,12 @@ const tab=k=>{panes.forEach(p=>p.classList.toggle('on',p.dataset.p===k));documen
 const M={half:['half'],etl:['etl'],add:['add'],per:['per'],keep:['keep'],ev:['ev'],gn:['goal','n'],gx:['goal','x'],ln:['lt',0],lr:['lt',1],pf:['pk','f']};
 [0,1,2,3].forEach(i=>M['o'+i]=['off',i]);[0,1].forEach(i=>'nscjxbg'.split('').forEach(k=>M['t'+i+k]=['t',i,k]));
 const at=(p,v)=>{let o=S;p.slice(0,-1).forEach(k=>o=o[k]);const k=p[p.length-1];if(v!==undefined)o[k]=v;return o[k]};
-const logos=()=>['Pasukan kiri','Pasukan kanan','Sinija','Kejohanan (atas kanan)'].forEach((n,i)=>{const g=S.logo[i];$('lt'+i).innerHTML=(/^data:image\//.test(g)?`<img src="${esc(g)}" alt="${n}">`:'+ Pilih gambar')});
-$('lg').innerHTML=['Pasukan kiri','Pasukan kanan','Sinija','Kejohanan (atas kanan)'].map((n,i)=>`<div><h2>${n}</h2><div class="up"><span id="lt${i}" style="display:contents"></span><input type="file" accept="image/*" data-logo="${i}" aria-label="Logo ${n}"></div><button data-rm="${i}">Buang</button></div>`).join('');
+const logos=()=>['Pasukan kiri','Pasukan kanan','Sinija','Kejohanan'].forEach((n,i)=>{const g=S.logo[i];$('lt'+i).innerHTML=(/^data:image\//.test(g)?`<img src="${esc(g)}" alt="${n}">`:'+ Pilih gambar')});
+$('lg').innerHTML=['Pasukan kiri','Pasukan kanan','Sinija','Kejohanan'].map((n,i)=>`<div><h2>${n}</h2><div class="up"><span id="lt${i}" style="display:contents"></span><input type="file" accept="image/*" data-logo="${i}" aria-label="Logo ${n}"></div><button data-rm="${i}">Buang</button></div>`).join('');
+const sl=(k,f,n,a,b,s,u)=>{M['lp'+k+f]=['lp',k,f];return`<label>${n} <output id="lo${k}${f}" data-u="${u}"></output><input type="range" id="lp${k}${f}" min="${a}" max="${b}" step="${s}"></label>`};
+M.lpep=['lp','e','p'];
+$('lpz').innerHTML=`<h3>Kejohanan</h3><label>Penjuru<select id="lpep"><option value="tr">Atas kanan</option><option value="tl">Atas kiri, bawah papan skor</option><option value="br">Bawah kanan</option><option value="bl">Bawah kiri (kena tutup oleh lower third)</option></select></label>${sl('e','x','Kiri / kanan',-900,900,10,'px')}${sl('e','y','Atas / bawah',-500,500,10,'px')}${sl('e','z','Saiz',50,250,5,'%')}<div class="row"><button data-lz="e">Balik asal: kejohanan</button></div><div class="two">${[0,1].map(i=>`<div><h3>${i?'Pasukan kanan':'Pasukan kiri'}</h3>${sl('t'+i,'x','Kiri / kanan',-40,40,2,'%')}${sl('t'+i,'y','Atas / bawah',-40,40,2,'%')}${sl('t'+i,'z','Saiz',50,150,5,'%')}<div class="row"><button data-lz="t${i}">Balik asal</button></div></div>`).join('')}</div>`;
+const nums=()=>document.querySelectorAll('#lpz output').forEach(o=>o.textContent=at(M['lp'+o.id.slice(2)])+o.dataset.u);
 const show=()=>Object.keys(M).forEach(i=>{const e=$(i),v=at(M[i]);if(e.type==='checkbox')e.checked=v;else if(document.activeElement!==e)e.value=v});
 let pw='',ok=false,busy=false,dirty=false,tm=0;
 const stat=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
@@ -194,7 +208,7 @@ const q=pkI();$('pn').textContent=q.w>=0?S.t[q.w].n+' menang '+Math.max(...q.g)+
 document.querySelectorAll('#tpl button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));paint();
 try{localStorage.setItem('sinija-ov',JSON.stringify(S))}catch(e){}if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>({S:{...S,logo:['','','','']}}));
 clearTimeout(tm);tm=setTimeout(send,d||0)}
-document.addEventListener('input',e=>{const p=M[e.target.id];if(!p)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.id==='pf')v=+v;at(p,v);push(400)});
+document.addEventListener('input',e=>{const p=M[e.target.id];if(!p)return;let v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(e.target.id==='pf'||e.target.type==='range')v=+v;at(p,v);nums();push(400)});
 document.addEventListener('change',async e=>{const i=e.target.dataset.logo;if(i===undefined||!e.target.files[0])return;try{const u=URL.createObjectURL(e.target.files[0]),b=new Image();await new Promise((y,n)=>{b.onload=y;b.onerror=n;b.src=u});const w=b.naturalWidth||320,h=b.naturalHeight||320,k=Math.min(1,320/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k);c.height=Math.max(1,h*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);URL.revokeObjectURL(u);e.target.value='';S.logo[i]=c.toDataURL('image/png');logos();push()}catch(x){stat('Gambar tak boleh dibaca','bad')}});
 const setClk=(run,base)=>S.clk={run,base,t0:now()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -207,6 +221,7 @@ else if(d.g)S.goal.t=+d.g;
 else if(b.id==='goal'){const g=S.goal;g.m=$('gm').value.trim().replace(/\D+$/,'')||String(Math.floor(secs()/60)+1);S.sc[g.t]++;const l=(g.n||'GOL').toUpperCase()+' '+g.m+"'"+(g.x?' ('+g.x.toUpperCase()+')':'');S.t[g.t].g=lines(S.t[g.t].g).concat(l).join('\n');S.lastG=[+g.t,l];S.v='goal';$('gm').value='';show()}
 else if(b.id==='ungoal'){if(!S.lastG)return;const[i,l]=S.lastG,a=lines(S.t[i].g),k=a.lastIndexOf(l);if(k>=0)a.splice(k,1);S.t[i].g=a.join('\n');S.sc[i]=Math.max(0,S.sc[i]-1);S.lastG=null;if(S.v==='goal')S.v='bug';show()}
 else if(d.k){const q=pkI();if(d.k==='r')S.pk.k=[[],[]];else if(d.k==='u'){const n=q.tot-1;if(n>=0)S.pk.k[n%2?1-S.pk.f:+S.pk.f].pop()}else if(q.w<0){S.pk.k[q.nx].push(d.k);S.per='PEN';show()}S.v='pk'}
+else if(d.lz){S.lp[d.lz]={...LP0[d.lz]};show();nums()}
 else if(d.rm){S.logo[d.rm]='';logos()}
 else if(b.id==='rs'){if(b.dataset.y!=='1'){b.dataset.y='1';b.textContent='Tekan sekali lagi untuk sahkan';setTimeout(()=>{b.dataset.y='';b.textContent='Mula perlawanan baru'},4000);return}b.dataset.y='';b.textContent='Mula perlawanan baru';Object.assign(S,{sc:[0,0],per:'1ST',add:'',goal:{t:0,n:'',m:'',x:''},pk:{f:0,k:[[],[]]},lastG:null,v:'bug'});setClk(false,0);S.t[0].g=S.t[1].g='';show()}
 else if(b.id==='conn'){pw=$('pw').value;ok=true;try{localStorage.setItem('sinija-pw',pw)}catch(x){}}
@@ -215,7 +230,7 @@ else return;push()});
 const good=s=>s&&s.t&&s.sc&&s.pk&&s.logo;
 const start=async h=>{let s=null;try{s=JSON.parse(localStorage.getItem('sinija-ov'))}catch(e){}if(!good(s))s=h&&h.S;
 if(CF){$('cfOn').hidden=false;$('cfOff').hidden=true;$('lk').textContent=location.origin+'/live';try{const r=await pull();if(good(r))s=r;stat('Belum sambung: tekan sini')}catch(e){stat('Database belum disambung','bad')}try{pw=localStorage.getItem('sinija-pw')||'';$('pw').value=pw;ok=!!pw}catch(e){}}
-if(good(s))S=s;S.per={'BABAK PERTAMA':'1ST','REHAT':'HT','BABAK KEDUA':'2ND','MASA TAMBAHAN':'ET','PENALTI':'PEN','TAMAT':'FT'}[S.per]||S.per;S.etl=S.etl||15;show();logos();tab(CF&&!ok?'YoloBox':'Skor');push()};
+if(good(s))S=s;S.per={'BABAK PERTAMA':'1ST','REHAT':'HT','BABAK KEDUA':'2ND','MASA TAMBAHAN':'ET','PENALTI':'PEN','TAMAT':'FT'}[S.per]||S.per;S.etl=S.etl||15;S.lp={t0:lpos('t0'),t1:lpos('t1'),e:lpos('e')};show();nums();logos();tab(CF&&!ok?'YoloBox':'Skor');push()};
 window.claude&&claude.hot&&claude.hot.ready?claude.hot.ready(start):start(null);
 }
 }
