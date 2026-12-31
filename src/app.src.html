@@ -36,14 +36,14 @@ body.out #panel{display:none}
 #top{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:8px 0}
 h1{font:800 26px/1 "Barlow Condensed",sans-serif;margin:0;color:#ffc400}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-#st{font-size:13px;font-weight:600;padding:4px 10px;background:#2a2a2a;border-radius:4px}#st.ok{background:#ffc400;color:#0b0b0b}#st.bad{background:#d92b2b}
+#st{font-size:13px;min-height:40px;padding:4px 12px;background:#2a2a2a;border-radius:4px}#st.ok{background:#ffc400;color:#0b0b0b}#st.bad{background:#d92b2b}
 #pv{position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:repeating-linear-gradient(90deg,#2f7a35 0 10%,#296f30 10% 20%)}
 button{font:600 15px/1.15 system-ui,sans-serif;min-height:46px;padding:6px 10px;border:0;border-radius:4px;background:#2a2a2a;color:#fff;cursor:pointer;touch-action:manipulation}
 button.on,button.p{background:#ffc400;color:#0b0b0b}button.red{background:#d92b2b}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}
 #tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 #tpl [data-v=none]{grid-column:span 4}
-#tabs{display:flex;gap:4px;overflow-x:auto;margin:6px 0 12px;border-bottom:2px solid #2a2a2a}
+#tabs{display:flex;gap:4px;overflow-x:auto;margin:4px 0 0;border-bottom:2px solid #2a2a2a}
 #tabs button{flex:none;background:none;border-radius:0;color:#bbb}#tabs button.on{color:#ffc400;box-shadow:inset 0 -3px #ffc400}
 .pane{display:none}.pane.on{display:block}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -62,18 +62,18 @@ h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:16px 0 4px;color:#ffc4
 <body>
 <div id="panel">
 <div id="top">
-<div class="bar"><h1>Overlay Sinija</h1><span id="st" role="status">Pratonton</span></div>
+<div class="bar"><h1>Overlay Sinija</h1><button id="st" data-tab="YoloBox" aria-live="polite">Pratonton</button></div>
 <div id="pv"></div>
 <div id="tpl"></div>
+<div id="tabs"></div>
 </div>
 <div>
-<div id="tabs"></div>
 <section class="pane" data-p="Skor">
 <div class="two"><div class="sc"><span id="nA"></span><b id="sa">0</b><div class="row"><button data-s="0-" aria-label="Kurang skor kiri">−</button><button class="p" data-s="0+" aria-label="Tambah skor kiri">+</button></div></div>
 <div class="sc"><span id="nB"></span><b id="sb">0</b><div class="row"><button data-s="1-" aria-label="Kurang skor kanan">−</button><button class="p" data-s="1+" aria-label="Tambah skor kanan">+</button></div></div></div>
 <h2>Jam <span id="ck">00:00</span></h2>
 <div class="row"><button data-c="0">Mula babak 1</button><button data-c="h">Mula babak 2</button></div>
-<div class="row"><button data-c="go" class="p">Sambung</button><button data-c="stop">Henti</button><button data-c="-10">−10 s</button><button data-c="+10">+10 s</button></div>
+<div class="row"><button data-c="go" class="p">Jalan</button><button data-c="stop">Henti</button><button data-c="-10">−10 s</button><button data-c="+10">+10 s</button></div>
 <div class="two"><label>Tempoh satu babak (minit)<input id="half" type="number" inputmode="numeric" min="1" max="60"></label><label>Masa tambahan (minit)<input id="add" inputmode="numeric" placeholder="cth. 3"></label></div>
 <label>Keterangan<select id="per"><option>BABAK PERTAMA</option><option>REHAT</option><option>BABAK KEDUA</option><option>MASA TAMBAHAN</option><option>PENALTI</option><option>TAMAT</option></select></label>
 <label><input type="checkbox" id="keep">Kekalkan skor kecil bila grafik lain keluar</label>
@@ -96,7 +96,7 @@ h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:16px 0 4px;color:#ffc4
 <section class="pane" data-p="Penalti"><label>Sepak dulu<select id="pf"><option value="0">Kiri</option><option value="1">Kanan</option></select></label><h2 id="pn"></h2>
 <div class="row"><button class="p" data-k="o">Gol</button><button class="red" data-k="x">Terlepas</button></div><div class="row"><button data-k="u">Batal terakhir</button><button data-k="r">Kosongkan</button></div></section>
 <section class="pane" data-p="YoloBox"><div id="cfOn" hidden>
-<label>Kata laluan siaran<input id="pw" type="password" autocomplete="current-password"></label><div class="row"><button class="p" id="conn">Sambung</button></div>
+<label>Kata laluan siaran<input id="pw" type="password" autocomplete="current-password"></label><div class="row"><button class="p" id="conn">Sambung ke YoloBox</button></div>
 <h2>Link untuk YoloBox</h2><p><code id="lk"></code></p><div class="row"><button id="cp">Salin link</button></div>
 <p class="hint">Tampal sekali saja sebagai Web Overlay, saiz 1920 × 1080. Lepas tu semua butang di sini terus keluar di YoloBox.</p></div>
 <div id="cfOff"><p>Ini versi pratonton. Untuk hantar grafik ke YoloBox, panel ini perlu dipasang di Cloudflare. Selepas dipasang, link YoloBox akan keluar di sini.</p></div>
@@ -211,7 +211,7 @@ else if(b.id==='cp'){try{await navigator.clipboard.writeText($('lk').textContent
 else return;push()});
 const good=s=>s&&s.t&&s.sc&&s.pk&&s.logo;
 const start=async h=>{let s=null;try{s=JSON.parse(localStorage.getItem('sinija-ov'))}catch(e){}if(!good(s))s=h&&h.S;
-if(CF){$('cfOn').hidden=false;$('cfOff').hidden=true;$('lk').textContent=location.origin+'/live';try{const r=await pull();if(good(r))s=r;stat('Belum sambung')}catch(e){stat('Database belum disambung','bad')}try{pw=localStorage.getItem('sinija-pw')||'';$('pw').value=pw;ok=!!pw}catch(e){}}
+if(CF){$('cfOn').hidden=false;$('cfOff').hidden=true;$('lk').textContent=location.origin+'/live';try{const r=await pull();if(good(r))s=r;stat('Belum sambung: tekan sini')}catch(e){stat('Database belum disambung','bad')}try{pw=localStorage.getItem('sinija-pw')||'';$('pw').value=pw;ok=!!pw}catch(e){}}
 if(good(s))S=s;show();tab(CF&&!ok?'YoloBox':'Skor');push()};
 window.claude&&claude.hot&&claude.hot.ready?claude.hot.ready(start):start(null);
 }
